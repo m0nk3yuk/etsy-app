@@ -97,9 +97,27 @@ async function etsyGet(apiPath, params = {}, req = null) {
 
 // ─── OAuth routes ─────────────────────────────────────────────────────────────
 
+// GET /auth/debug  → show config state without exposing secrets (dev helper)
+app.get('/auth/debug', (req, res) => {
+  const clientIdSet = !!CLIENT_ID;
+  const clientIdPreview = CLIENT_ID
+    ? CLIENT_ID.slice(0, 6) + '…' + CLIENT_ID.slice(-4)
+    : '(not set)';
+  res.json({
+    clientIdSet,
+    clientIdPreview,
+    redirectUri: REDIRECT_URI,
+    scopes: SCOPES,
+    authUrl: clientIdSet
+      ? `${ETSY_AUTH_URL}?response_type=code&client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&scope=${encodeURIComponent(SCOPES)}&code_challenge_method=S256&code_challenge=<generated>&state=<generated>`
+      : null,
+    tip: 'The redirect_uri above MUST be listed verbatim under "Callback URLs" in your Etsy app settings.',
+  });
+});
+
 // GET /auth/login  → redirect to Etsy authorization page
 app.get('/auth/login', (req, res) => {
-  if (!CLIENT_ID) return res.status(500).send('ETSY_CLIENT_ID not configured');
+  if (!CLIENT_ID) return res.status(500).send('ETSY_CLIENT_ID not configured — add it to .env');
 
   const codeVerifier  = generateCodeVerifier();
   const codeChallenge = generateCodeChallenge(codeVerifier);
