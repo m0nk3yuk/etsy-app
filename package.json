@@ -1,0 +1,16 @@
+{
+  "name": "etsy-analytics",
+  "version": "1.0.0",
+  "description": "Etsy product analytics app similar to EverBee and ListingView",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-fetch": "^2.7.0",
+    "dotenv": "^16.3.1",
+    "compression": "^1.7.4"
+  }
+}
