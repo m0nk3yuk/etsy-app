@@ -1,3 +1,47 @@
+/* ── Auth ────────────────────────────────────────────────────────── */
+async function initAuth() {
+  const authArea = document.getElementById('auth-area');
+  try {
+    const s = await apiFetch('/auth/status');
+    if (!s.hasClientId) {
+      authArea.innerHTML = `<span class="auth-pill disconnected"><span class="dot"></span>No API key</span>`;
+      showBanner(`<strong>Setup required:</strong> Add your <code>ETSY_CLIENT_ID</code> to <code>.env</code> and restart. <a href="https://www.etsy.com/developers/your-apps" target="_blank" rel="noopener">Get your keystring ↗</a>`);
+      return;
+    }
+    if (s.authenticated) {
+      authArea.innerHTML = `
+        <span class="auth-pill connected"><span class="dot"></span>Connected to Etsy</span>
+        <a href="/auth/logout" class="btn-logout">Disconnect</a>`;
+    } else {
+      authArea.innerHTML = `
+        <span class="auth-pill disconnected"><span class="dot"></span>Not connected</span>
+        <a href="/auth/login" class="btn-login">Connect Etsy</a>`;
+    }
+  } catch (_) {
+    authArea.innerHTML = '';
+  }
+
+  // Handle redirect result
+  const params = new URLSearchParams(location.search);
+  if (params.has('auth')) {
+    const status = params.get('auth');
+    if (status === 'success') showToast('Connected to Etsy successfully!');
+    else showToast('Etsy auth failed: ' + (params.get('reason') || 'unknown error'));
+    history.replaceState({}, '', '/');
+  }
+}
+
+function showBanner(html) {
+  const main = document.querySelector('main');
+  const existing = document.getElementById('setup-banner');
+  if (existing) return;
+  const el = document.createElement('div');
+  el.id = 'setup-banner';
+  el.className = 'banner';
+  el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ${html}`;
+  main.prepend(el);
+}
+
 /* ── State ─────────────────────────────────────────────────────────── */
 const state = {
   listings: [],
@@ -477,3 +521,6 @@ function esc(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+/* ── Boot ────────────────────────────────────────────────────────── */
+initAuth();
