@@ -83,3 +83,7 @@ npm start
 ## Contact
 
 This app is registered under a personal Etsy developer account and is used exclusively by its owner for private market research. It is not affiliated with Etsy, Inc.
+
+---
+
+The term 'Etsy' is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy.
